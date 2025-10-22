@@ -18,10 +18,6 @@ VAO::VAO() { glCreateVertexArrays(1, &id); }
 
 unsigned int VAO::getId() { return id; }
 
-void VAO::bind(State& state) { 
-  state.bindVAO(id);
-}
-
 VAO2D::VAO2D() {
   glEnableVertexArrayAttrib(vao.getId(), 0);
   glEnableVertexArrayAttrib(vao.getId(), 1);
@@ -43,7 +39,6 @@ void VAO2D::bindEBO(Buffer<unsigned int> ebo) {
   glVertexArrayElementBuffer(vao.getId(), ebo.getId());
 }
 
-void VAO2D::bind(State& state) { vao.bind(state); }
 
 unsigned int VAO2D::getId() { return vao.getId(); }
 
@@ -77,7 +72,6 @@ void VAO3D::bindEBO(Buffer<unsigned int> ebo) {
   glVertexArrayElementBuffer(vao.getId(), ebo.getId());
 }
 
-void VAO3D::bind(State& state) { vao.bind(state); }
 
 unsigned int VAO3D::getId() { return vao.getId(); }
 
@@ -90,7 +84,6 @@ void VAO3DInstanced::bindVBO(Buffer<Vertex3D> vbo) {
 void VAO3DInstanced::bindEBO(Buffer<unsigned int> ebo) { 
   vao.bindEBO(ebo); 
 }
-void VAO3DInstanced::bind(State& state) { vao.bind(state); }
 void VAO3DInstanced::bindInstancedMat4(Buffer<glm::mat4> buffer) {
   if(currentInstanced == buffer.getId()) return;
   currentInstanced = buffer.getId();

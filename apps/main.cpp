@@ -112,8 +112,8 @@ int main() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 
-    shaderProgram.use(state);
-    camera.bind(1, state);
+    /*shaderProgram.use(state);
+    camera.bind(1, state);*/
     cameraTransform.setPosition(moveKeyboard(input, cameraTransform));
     cameraTransform.setRotation(rotateByMouse(input));
     camera.setViewMatrix(glm::inverse(cameraTransform.toMatrix()));
@@ -138,7 +138,7 @@ int main() {
     /*q.addCommands(staticMeshes)*/;
     /*q2.addCommands(staticMeshes)*/;
     //std::clog << staticMeshes.getIndirectBuffer().getCount() << std::endl;
-    staticMeshes.multiDraw(vao, state);
+    //staticMeshes.multiDraw(vao, state);
     //staticMeshes.reset();
 
     //q.updateTransforms(0, quadTransforms);

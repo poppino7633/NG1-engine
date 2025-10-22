@@ -54,7 +54,7 @@ void MeshManager::generateBuffers(unsigned int mode) {
   }
   instancedBuffer.setDynamic(totalInstances);
 }
-void MeshManager::multiDraw(VAO3DInstanced &vao, State &state) {
+/*void MeshManager::multiDraw(VAO3DInstanced &vao, State &state) {
   vao.bind(state);
   vao.bindVBO(vbo);
   vao.bindEBO(ebo);
@@ -63,7 +63,7 @@ void MeshManager::multiDraw(VAO3DInstanced &vao, State &state) {
   glMultiDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_INT, (void *)0,
                               indirect.getCount(),
                               sizeof(DrawElementsIndirectCommand));
-}
+}*/
 void MeshManager::reset() {
   baseInstance = 0;
   totalInstances.clear();

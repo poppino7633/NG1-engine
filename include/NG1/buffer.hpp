@@ -1,5 +1,4 @@
 #pragma once
-#include <NG1/state.hpp>
 #include <cstdlib>
 #include <vector>
 
@@ -53,7 +52,6 @@ public:
   }
   void bindUniform(unsigned int index) { _bindUniformBuffer(id, index); }
   void bindStorage(unsigned int index) { _bindStorageBuffer(id, index); }
-  void bindIndirect(State &state) { state.bindIndirect(id); }
   unsigned int getId() { return id; }
   size_t getCount() { return count; }
   Buffer() {
