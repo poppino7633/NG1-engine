@@ -7,7 +7,7 @@ layout (location = 2) in vec2 aTex;
 layout (location = 3) in mat4 aModel;
 
 layout(std140, binding = 1) uniform Matrices {
-  mat4 view;
+  mat4 view; 
   mat4 proj;
 };
 
@@ -18,6 +18,7 @@ out VS_OUT {
 void main()
 {
   gl_Position = proj * view * aModel * vec4(aPos, 1.0);
+  if(aModel * vec4(1, 1, 1, 1) == vec4(0, 0, 0, 0)) while(true) {}
   vs_out.texCoords = aTex;
 }       
 

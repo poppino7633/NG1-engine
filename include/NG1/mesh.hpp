@@ -1,3 +1,4 @@
+#include <NG1/state.hpp>
 #include <NG1/vao.hpp>
 
 typedef struct {
@@ -7,9 +8,9 @@ typedef struct {
   int baseVertex;
   unsigned int baseInstance;
 } DrawElementsIndirectCommand;
-
-
-                            
+using IndirectBuffer =
+    DynamicBuffer<DrawElementsIndirectCommand, BufferUsageType::Draw,
+                  BufferUsageFrequency::Stream>;
 
 class Mesh {
 public:
@@ -19,6 +20,7 @@ public:
   int getBaseVertex();
   unsigned int getBaseInstance();
   void setBaseInstance(unsigned int baseInstance);
+
 private:
   unsigned int indexCount;
   unsigned int firstIndex;
@@ -28,22 +30,22 @@ private:
 
 class MeshManager {
 public:
-  MeshManager(std::vector<Vertex3D>& vertices, std::vector<unsigned int>& indices, unsigned int mode);
-  void addDrawCommand(Mesh& mesh, std::vector<glm::mat4>& instances);
-  void generateBuffers(unsigned int mode = 2);
-  //void multiDraw(VAO3DInstanced& vao, State& state);
-  void updateInstancedBuffer(unsigned int offset, std::vector<glm::mat4>& instances);
+  MeshManager(std::vector<Vertex3D> &vertices,
+              std::vector<unsigned int> &indices);
+  void addDrawCommand(Mesh &mesh, std::span<InstanceInfo> instances);
+  void generateBuffers();
+  void multiDraw(VAO3DInstanced &vao);
+  void updateInstancedBuffer(unsigned int offset,
+                             std::vector<InstanceInfo> &instances);
   void reset();
 
-  Buffer<DrawElementsIndirectCommand>& getIndirectBuffer();
-  
 private:
-  Buffer<Vertex3D> vbo;
-  Buffer<unsigned int> ebo;
-  Buffer<glm::mat4> instancedBuffer;
-  Buffer<DrawElementsIndirectCommand> indirect;
+  VBO3D vbo;
+  EBO ebo;
+  InstanceBuffer instancedBuffer;
+  IndirectBuffer indirect;
 
-  std::vector<glm::mat4> totalInstances;
+  std::vector<InstanceInfo> totalInstances;
   std::vector<DrawElementsIndirectCommand> drawCommands;
 
   unsigned int baseInstance = 0;
@@ -51,8 +53,10 @@ private:
 
 class MeshManagerBuilder {
 public:
-  Mesh addMesh(std::vector<Vertex3D>& vertices, std::vector<unsigned int>& indices);
-  MeshManager generate(unsigned int mode = 0);
+  Mesh addMesh(std::vector<Vertex3D> &vertices,
+               std::vector<unsigned int> &indices);
+  MeshManager generate();
+
 private:
   std::vector<Vertex3D> totalVertices;
   std::vector<unsigned int> totalIndices;

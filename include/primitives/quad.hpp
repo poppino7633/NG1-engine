@@ -6,6 +6,7 @@ public:
   Quad(MeshManagerBuilder& meshManagerBuilder); 
   void addCommands(MeshManager& meshManager);
   std::vector<Transform> transforms;
+  std::vector<InstanceInfo> getInstanceInfo();
   Mesh getMesh();
 private:
   Mesh mesh;

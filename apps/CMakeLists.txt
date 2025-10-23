@@ -2,6 +2,7 @@
 file(GLOB SOURCE_LIST "./*.cpp" "./primitives/*.cpp" "./*.c")
 
 add_executable(app ${SOURCE_LIST} )
+set (CMAKE_CXX_STANDARD 20)
 
 target_link_libraries(app PRIVATE Engine)
 target_compile_definitions(app PUBLIC 

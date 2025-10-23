@@ -3,45 +3,46 @@
 #include <NG1/vertex.hpp>
 #include <glm/mat4x4.hpp>
 
-void _setupVAOInstancedMat4(unsigned int id, unsigned int attrib, unsigned int binding, unsigned int divisor = 1); 
+
+using EBO = ConstBuffer<unsigned int>;
+using VBO3D = ConstBuffer<Vertex3D>;
 
 class VAO {
 public:
   VAO();
+  ~VAO();
   unsigned int getId(); 
 private:
   unsigned int id;
 };
 
-class VAO2D {
-public:
-  VAO2D();
-  void bindVBO(Buffer<Vertex2D> vbo);
-  void bindEBO(Buffer<unsigned int> ebo);
-  unsigned int getId(); 
-private:
-  VAO vao;
-};
 
 class VAO3D {
 public:
   VAO3D();
-  void bindVBO(Buffer<Vertex3D> vbo);
-  void bindEBO(Buffer<unsigned int> ebo);
-  unsigned int getId(); 
+  void bindVBO(VBO3D& vbo);
+  void bindEBO(EBO& ebo);
+  std::shared_ptr<VAO> getVAO();
 private:
   unsigned int currentVBO = 0;
   unsigned int currentEBO = 0;
-  VAO vao;
+  std::shared_ptr<VAO> vao = std::make_shared<VAO>();
 };
+
+
+struct InstanceInfo  {
+  glm::mat4 model;
+};
+
+using InstanceBuffer = DynamicBuffer<InstanceInfo, BufferUsageType::Draw, BufferUsageFrequency::Stream>;
 
 class VAO3DInstanced {
 public:
   VAO3DInstanced(); 
-  void bindVBO(Buffer<Vertex3D> vbo);
-  void bindEBO(Buffer<unsigned int> ebo);
-  void bindInstancedMat4(Buffer<glm::mat4> buffer);
-  unsigned int getId(); 
+  void bindVBO(VBO3D& vbo);
+  void bindEBO(EBO& ebo);
+  void bindInstanceBuffer(InstanceBuffer& buffer);
+  std::shared_ptr<VAO> getVAO();
 private:
   unsigned int currentInstanced = 0;
   VAO3D vao;

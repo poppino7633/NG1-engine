@@ -11,7 +11,8 @@ void Camera::setProjMatrix(glm::mat4 proj) {
   updateUBO();
 }
 
-void Camera::updateUBO() { ubo.updateFirst(matrices); }
+const SingleBuffer<Camera::Matrices>* Camera::getUBO() { return ubo.get(); }
+void Camera::updateUBO() { ubo->update(matrices); }
 
 CameraPerspective::CameraPerspective(float FOV, float ratio, float nearPlane,
                                      float farPlane)
@@ -20,12 +21,15 @@ CameraPerspective::CameraPerspective(float FOV, float ratio, float nearPlane,
   updateProj();
 }
 
+std::shared_ptr<Camera> CameraPerspective::getCamera() {
+  return camera;
+}
 
 glm::mat4 CameraPerspective::getViewMatrix() {
-  return camera.getViewMatrix();
+  return camera->getViewMatrix();
 }
 void CameraPerspective::setViewMatrix(glm::mat4 viewMatrix) {
-  camera.setViewMatrix(viewMatrix);
+  camera->setViewMatrix(viewMatrix);
 }
 void CameraPerspective::setFOV(float fov) {
   this->fov = fov;
@@ -45,7 +49,7 @@ void CameraPerspective::setFarPlane(float farPlane) {
 }
 
 void CameraPerspective::updateProj() {
-  camera.setProjMatrix(glm::perspective(fov, ratio, nearPlane, farPlane));
+  camera->setProjMatrix(glm::perspective(fov, ratio, nearPlane, farPlane));
 }
 
 CameraOrthographic::CameraOrthographic(glm::vec2 bottomLeft, glm::vec2 topRight,

@@ -1,17 +1,10 @@
 #include <NG1/buffer.hpp>
 #include <NG1/vertex.hpp>
 #include <glad/glad.h>
-
-void _setDataStatic(unsigned int id, size_t size, void* data) {
-  glNamedBufferData(id, size, data, GL_STATIC_DRAW);
-}
-void _setDataDynamic(unsigned int id, size_t size, void* data){
-  glNamedBufferData(id, size, data, GL_DYNAMIC_DRAW);
-}
-void _setDataStream(unsigned int id, size_t size, void* data){
-  glNamedBufferData(id, size, data, GL_STREAM_DRAW);
-}
-
+#include <glm/mat4x4.hpp>
+#define GLM_ENABLE_EXPERIMENTAL
+#include <gtx/string_cast.hpp>
+#include <iostream>
 
 unsigned int _createBuffer() {
   unsigned int id;
@@ -20,14 +13,45 @@ unsigned int _createBuffer() {
   return id;
 }
 
-void _updateBuffer(unsigned int id, size_t offset, size_t size, void *data) {
+Buffer::Buffer() : id(_createBuffer()) {
+#ifdef DEBUG
+  std::clog << "Created buffer ID " << id << std::endl;
+#endif
+}
+
+Buffer::~Buffer() {
+#ifdef DEBUG
+  std::clog << "Deleted buffer ID " << id << std::endl;
+#endif
+  glDeleteBuffers(1, &id);
+}
+unsigned int Buffer::getId() const { return id; }
+
+void _bufferStorage(unsigned int id, size_t size, const void *data,
+                    BufferStorageFlags flags) {
+  GLenum flagsEnum = 0;
+  flagsEnum |= GL_DYNAMIC_STORAGE_BIT *
+               static_cast<unsigned int>(flags & BufferStorageFlags::Dynamic);
+  flagsEnum |= GL_MAP_WRITE_BIT *
+               static_cast<unsigned int>(flags & BufferStorageFlags::Mappable);
+  flagsEnum |=
+      GL_MAP_PERSISTENT_BIT *
+      static_cast<unsigned int>(flags & BufferStorageFlags::Persistent);
+  flagsEnum |= GL_MAP_COHERENT_BIT *
+               static_cast<unsigned int>(flags & BufferStorageFlags::Coherent);
+
+  glNamedBufferStorage(id, size, data, flagsEnum);
+#ifdef DEBUG
+
+#endif
+}
+void _bufferData(unsigned int id, size_t size, const void *data,
+                 BufferUsageType usageType, BufferUsageFrequency frequency) {
+  GLenum usageEnum = GL_STREAM_DRAW + 4 * static_cast<unsigned int>(frequency) +
+                     static_cast<unsigned int>(usageType);
+  glNamedBufferData(id, size, data, usageEnum);
+}
+void _bufferSubData(unsigned int id, size_t offset, size_t size,
+                    const void *data) {
   glNamedBufferSubData(id, offset, size, data);
 }
-
-void _bindUniformBuffer(unsigned int id, unsigned int index) {
-  glBindBufferBase(GL_UNIFORM_BUFFER, index, id);
-}
-void _bindStorageBuffer(unsigned int id, unsigned int index) {
-  glBindBufferBase(GL_SHADER_STORAGE_BUFFER, index, id);
-}
-

@@ -4,25 +4,27 @@
 
 class Camera {
 public:
-  glm::mat4 getViewMatrix();
-  void setViewMatrix(glm::mat4 viewMatrix);
-  glm::mat4 getProjMatrix();
-  void setProjMatrix(glm::mat4 proj);
-
-
-private:
-  void updateUBO();
   struct Matrices {
     glm::mat4 view;
     glm::mat4 proj;
   } matrices;
-  Buffer<Matrices> ubo = {Matrices{}};
+  glm::mat4 getViewMatrix();
+  void setViewMatrix(glm::mat4 viewMatrix);
+  glm::mat4 getProjMatrix();
+  void setProjMatrix(glm::mat4 proj);
+  const SingleBuffer<Matrices>* getUBO(); 
+
+
+private:
+  void updateUBO();
+  std::unique_ptr<SingleBuffer<Matrices>> ubo = std::make_unique<SingleBuffer<Matrices>>();
 };
 
 class CameraPerspective {
 public:
   CameraPerspective(float FOV, float ratio, float nearPlane, float farPlane);
   glm::mat4 getViewMatrix();
+  std::shared_ptr<Camera> getCamera();
   void setViewMatrix(glm::mat4 viewMatrix);
   void setFOV(float fov);
   void setRatio(float ratio);
@@ -36,7 +38,7 @@ private:
   float ratio;
   float nearPlane;
   float farPlane;
-  Camera camera;
+  std::shared_ptr<Camera> camera = std::make_shared<Camera>();
 };
 
 class CameraOrthographic {

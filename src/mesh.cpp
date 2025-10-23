@@ -10,25 +10,11 @@ unsigned int Mesh::getFirstIndex() { return firstIndex; }
 int Mesh::getBaseVertex() { return baseVertex; }
 
 MeshManager::MeshManager(std::vector<Vertex3D> &vertices,
-                         std::vector<unsigned int> &indices,
-                         unsigned int mode) {
-  switch (mode) {
-  case 0:
-    vbo.setStatic(vertices);
-    ebo.setStatic(indices);
-    break;
-  case 1:
-    vbo.setDynamic(vertices);
-    ebo.setDynamic(indices);
-    break;
-  case 2:
-    throw;
-  default:
-    throw;
-  }
-}
+                         std::vector<unsigned int> &indices)
+    : vbo(vertices), ebo(indices) {}
 
-void MeshManager::addDrawCommand(Mesh& mesh, std::vector<glm::mat4> &instances) {
+void MeshManager::addDrawCommand(Mesh &mesh,
+                                 std::span<InstanceInfo> instances) {
   DrawElementsIndirectCommand command = {
       mesh.getIndexCount(), (unsigned int)instances.size(),
       mesh.getFirstIndex(), mesh.getBaseVertex(), baseInstance};
@@ -38,47 +24,34 @@ void MeshManager::addDrawCommand(Mesh& mesh, std::vector<glm::mat4> &instances) 
   baseInstance += instances.size();
   drawCommands.push_back(command);
 }
-void MeshManager::generateBuffers(unsigned int mode) {
-  switch (mode) {
-  case 0:
-    indirect.setStatic(drawCommands);
-    break;
-  case 1:
-    indirect.setDynamic(drawCommands);
-    break;
-  case 2:
-    indirect.setStream(drawCommands);
-    break;
-  default:
-    throw;
-  }
-  instancedBuffer.setDynamic(totalInstances);
+void MeshManager::generateBuffers() {
+  indirect.reset(drawCommands);
+  instancedBuffer.reset(totalInstances);
 }
-/*void MeshManager::multiDraw(VAO3DInstanced &vao, State &state) {
-  vao.bind(state);
+void MeshManager::multiDraw(VAO3DInstanced &vao) {
   vao.bindVBO(vbo);
   vao.bindEBO(ebo);
-  vao.bindInstancedMat4(instancedBuffer);
-  indirect.bindIndirect(state);
+  vao.bindInstanceBuffer(instancedBuffer);
+  glBindBuffer(GL_DRAW_INDIRECT_BUFFER, indirect.getBuffer()->getId());
   glMultiDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_INT, (void *)0,
-                              indirect.getCount(),
+                              drawCommands.size(),
                               sizeof(DrawElementsIndirectCommand));
-}*/
+  //std::clog << "--" << drawCommands.size() << std::endl;
+}
 void MeshManager::reset() {
   baseInstance = 0;
   totalInstances.clear();
-  indirect.clear();
-  instancedBuffer.clear();
+  indirect.reset({});
+  instancedBuffer.reset({});
   drawCommands.clear();
 }
-void MeshManager::updateInstancedBuffer(unsigned int offset, std::vector<glm::mat4>& instances) {
-  for(unsigned int i = 0; i < instances.size(); i++) {
-    totalInstances[offset+i] = instances[i];
+void MeshManager::updateInstancedBuffer(unsigned int offset,
+                                        std::vector<InstanceInfo> &instances) {
+  //std::clog << instancedBuffer.getBuffer()->getId() << std::endl;
+  for (unsigned int i = 0; i < instances.size(); i++) {
+    totalInstances[offset + i] = instances[i];
   }
   instancedBuffer.update(offset, instances);
-}
-Buffer<DrawElementsIndirectCommand> &MeshManager::getIndirectBuffer() {
-  return indirect;
 }
 
 Mesh MeshManagerBuilder::addMesh(std::vector<Vertex3D> &vertices,
@@ -91,13 +64,10 @@ Mesh MeshManagerBuilder::addMesh(std::vector<Vertex3D> &vertices,
   firstIndex += indices.size();
   return mesh;
 }
-MeshManager MeshManagerBuilder::generate(unsigned int mode) {
-  return MeshManager(totalVertices, totalIndices, mode);
+MeshManager MeshManagerBuilder::generate() {
+  return MeshManager(totalVertices, totalIndices);
 }
-unsigned int Mesh::getBaseInstance() {
-  return baseInstance;
-}
+unsigned int Mesh::getBaseInstance() { return baseInstance; }
 void Mesh::setBaseInstance(unsigned int baseInstance) {
   this->baseInstance = baseInstance;
 }
-
