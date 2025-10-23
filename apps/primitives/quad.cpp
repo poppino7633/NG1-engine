@@ -1,20 +1,24 @@
 #include <glad/glad.h>
 #include <primitives/quad.hpp>
 
-std::vector<Vertex3D> vertices = {
-    {{0.5f, 0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}},
+std::array<Vertex3D, 4> vertices = {
+    Vertex3D{{0.5f, 0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}},
     {{0.5f, -0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {1.0f, -1.0f}},
     {{-0.5f, -0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {-1.0f, -1.0f}},
     {{-0.5f, 0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {-1.0f, 1.0f}},
 };
 
-std::vector<unsigned int> indices = {0, 1, 3, 1, 2, 3};
+std::array<unsigned int, 6> indices = {0, 1, 3, 1, 2, 3};
 
 Quad::Quad(MeshManagerBuilder &meshManagerBuilder)
     : mesh(meshManagerBuilder.addMesh(vertices, indices)) {}
 void Quad::addCommands(MeshManager &meshManager) {
   std::vector<InstanceInfo> instances = getInstanceInfo();
   meshManager.addDrawCommand(mesh, instances);
+}
+void Quad::updateInstances(MeshManager& meshManager) {
+  std::vector<InstanceInfo> info = getInstanceInfo();
+  meshManager.updateInstancedBuffer(mesh.getBaseInstance(), info);
 }
 
 Mesh Quad::getMesh() { return mesh; }

@@ -53,6 +53,17 @@ glm::quat rotateByMouse(InputManager &input) {
 
 double lastTime = 0.0f;
 
+
+void spin(std::vector<Transform>& transforms) {
+  for (unsigned int i = 0; i < transforms.size(); i++) {
+    transforms[i].setRotation(
+        glm::angleAxis(glm::radians(90.0f) * (0.5f + i % 2 + i % 3 + i % 5) *
+                           (float)glfwGetTime(),
+                       glm::normalize(glm::vec3(1.0f * (i % 2 - 0.5),
+                                                1.0f * (i % 3 - 1), 0.0f))));
+  }
+}
+
 int main() {
 #ifdef DEBUG
   std::cerr << "Setup in debug mode" << std::endl;
@@ -128,29 +139,10 @@ int main() {
     cameraTransform.setRotation(rotateByMouse(input));
     camera.setViewMatrix(glm::inverse(cameraTransform.toMatrix()));
 
-    std::vector<InstanceInfo> qInfo(q.transforms.size());
-    for (unsigned int i = 0; i < q.transforms.size(); i++) {
-      q.transforms[i].setRotation(
-          glm::angleAxis(glm::radians(90.0f) * (0.5f + i % 2 + i % 3 + i % 5) *
-                             (float)glfwGetTime(),
-                         glm::normalize(glm::vec3(1.0f * (i % 2 - 0.5),
-                                                  1.0f * (i % 3 - 1), 0.0f))));
-      qInfo[i].model = q.transforms[i].toMatrix();
-    }
-    std::vector<InstanceInfo> q2Info(q2.transforms.size());
-    for (unsigned int i = 0; i < q2.transforms.size(); i++) {
-      q2.transforms[i].setRotation(
-          glm::angleAxis(glm::radians(90.0f) * (0.5f + i % 2 + i % 3 + i % 5) *
-                             (float)glfwGetTime(),
-                         glm::normalize(glm::vec3(1.0f * (i % 2 - 0.5),
-                                                  1.0f * (i % 3 - 1), 0.0f))));
-
-      q2Info[i].model = q2.transforms[i].toMatrix();
-      // std::clog << glm::to_string(q2Info[i].model) << std::endl;
-      //
-    }
-    staticMeshes.updateInstancedBuffer(q.getMesh().getBaseInstance(), qInfo);
-    staticMeshes.updateInstancedBuffer(q2.getMesh().getBaseInstance(), q2Info);
+    spin(q.transforms);
+    spin(q2.transforms);
+    q.updateInstances(staticMeshes);
+    q2.updateInstances(staticMeshes);
     // std::clog << q2.getMesh().getBaseInstance() << std::endl;
     /*q.addCommands(staticMeshes)*/;
     staticMeshes.multiDraw(vao);

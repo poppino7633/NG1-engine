@@ -36,13 +36,13 @@ public:
   void generateBuffers();
   void multiDraw(VAO3DInstanced &vao);
   void updateInstancedBuffer(unsigned int offset,
-                             std::vector<InstanceInfo> &instances);
+                             std::span<InstanceInfo> instances);
   void reset();
 
 private:
   VBO3D vbo;
   EBO ebo;
-  InstanceBuffer instancedBuffer;
+  InstanceBuffer instanceBuffer;
   IndirectBuffer indirect;
 
   std::vector<InstanceInfo> totalInstances;
@@ -53,8 +53,8 @@ private:
 
 class MeshManagerBuilder {
 public:
-  Mesh addMesh(std::vector<Vertex3D> &vertices,
-               std::vector<unsigned int> &indices);
+  Mesh addMesh(const std::span<Vertex3D> vertices,
+               const std::span<unsigned int> indices);
   MeshManager generate();
 
 private:

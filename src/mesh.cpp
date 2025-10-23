@@ -26,12 +26,12 @@ void MeshManager::addDrawCommand(Mesh &mesh,
 }
 void MeshManager::generateBuffers() {
   indirect.reset(drawCommands);
-  instancedBuffer.reset(totalInstances);
+  instanceBuffer.reset(totalInstances);
 }
 void MeshManager::multiDraw(VAO3DInstanced &vao) {
   vao.bindVBO(vbo);
   vao.bindEBO(ebo);
-  vao.bindInstanceBuffer(instancedBuffer);
+  vao.bindInstanceBuffer(instanceBuffer);
   glBindBuffer(GL_DRAW_INDIRECT_BUFFER, indirect.getBuffer()->getId());
   glMultiDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_INT, (void *)0,
                               drawCommands.size(),
@@ -42,20 +42,20 @@ void MeshManager::reset() {
   baseInstance = 0;
   totalInstances.clear();
   indirect.reset({});
-  instancedBuffer.reset({});
+  instanceBuffer.reset({});
   drawCommands.clear();
 }
 void MeshManager::updateInstancedBuffer(unsigned int offset,
-                                        std::vector<InstanceInfo> &instances) {
+                                        std::span<InstanceInfo> instances) {
   //std::clog << instancedBuffer.getBuffer()->getId() << std::endl;
   for (unsigned int i = 0; i < instances.size(); i++) {
     totalInstances[offset + i] = instances[i];
   }
-  instancedBuffer.update(offset, instances);
+  instanceBuffer.update(offset, instances);
 }
 
-Mesh MeshManagerBuilder::addMesh(std::vector<Vertex3D> &vertices,
-                                 std::vector<unsigned int> &indices) {
+Mesh MeshManagerBuilder::addMesh(std::span<Vertex3D> vertices,
+                                 std::span<unsigned int> indices) {
   totalVertices.insert(totalVertices.end(), vertices.begin(), vertices.end());
   totalIndices.insert(totalIndices.end(), indices.begin(), indices.end());
 

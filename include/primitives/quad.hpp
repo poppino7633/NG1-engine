@@ -5,6 +5,7 @@ class Quad {
 public:
   Quad(MeshManagerBuilder& meshManagerBuilder); 
   void addCommands(MeshManager& meshManager);
+  void updateInstances(MeshManager& meshManager);
   std::vector<Transform> transforms;
   std::vector<InstanceInfo> getInstanceInfo();
   Mesh getMesh();
