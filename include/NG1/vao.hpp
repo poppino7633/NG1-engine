@@ -1,4 +1,3 @@
-#pragma once
 #include <NG1/buffer.hpp>
 #include <NG1/vertex.hpp>
 #include <glm/mat4x4.hpp>

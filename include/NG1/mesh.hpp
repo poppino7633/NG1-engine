@@ -1,5 +1,4 @@
 #include <NG1/state.hpp>
-#include <NG1/vao.hpp>
 
 typedef struct {
   unsigned int count;

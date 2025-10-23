@@ -16,7 +16,7 @@ std::string readFromFile(std::filesystem::path path) {
     file.close();
     code = shaderStream.str();
 
-  } catch (std::ifstream::failure e) {
+  } catch (std::ifstream::failure& e) {
 #ifdef DEBUG
     std::cerr << "ERROR::SHADER::FILE_NOT_SUCCESSFULLY_READ " << path
               << std::endl;
@@ -44,13 +44,13 @@ VertexShader::VertexShader(std::string code) {
 #endif
     return;
   }
-  std::clog << "Created vertex shader " << id << std::endl;
+  std::clog << "Created vertex shader ID " << id << std::endl;
 }
 
 VertexShader::~VertexShader() {
   glDeleteShader(id);
 #ifdef DEBUG
-  std::clog << "Destroyed vertex shader " << id << std::endl;
+  std::clog << "Destroyed vertex shader ID " << id << std::endl;
 #endif
 }
 
@@ -73,7 +73,9 @@ FragmentShader::FragmentShader(std::string code) {
               << infoLog << std::endl;
 #endif
   }
-  std::clog << "Created fragment shader " << id << std::endl;
+#ifdef DEBUG
+  std::clog << "Created fragment shader ID " << id << std::endl;
+#endif
 }
 
 unsigned int FragmentShader::getId() { return id; }
@@ -81,7 +83,7 @@ unsigned int FragmentShader::getId() { return id; }
 FragmentShader::~FragmentShader() {
   glDeleteShader(id);
 #ifdef DEBUG
-  std::clog << "Destroyed fragment shader " << id << std::endl;
+  std::clog << "Destroyed fragment shader ID " << id << std::endl;
 #endif
 }
 
@@ -105,7 +107,7 @@ ShaderProgram::ShaderProgram(VertexShader vertexShader,
     throw;
   }
 #ifdef DEBUG
-  std::clog << "Created shader program " << id << std::endl;
+  std::clog << "Created Shader Program ID " << id << std::endl;
 #endif
 }
 unsigned int ShaderProgram::getId() { return id; }
@@ -113,6 +115,6 @@ unsigned int ShaderProgram::getId() { return id; }
 ShaderProgram::~ShaderProgram() {
   glDeleteProgram(id);
 #ifdef DEBUG
-  std::clog << "Destroyed shader program " << id << std::endl;
+  std::clog << "Destroyed Shader Program ID " << id << std::endl;
 #endif
 }

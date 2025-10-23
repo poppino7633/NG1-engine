@@ -4,6 +4,8 @@
 
 void message_callback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, GLchar const* message, void const* user_param)
 {
+  // To suppress unused param warning
+  if(length == 0 || user_param == 0) return;
 	auto const src_str = [source]() {
 		switch (source)
 		{

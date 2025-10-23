@@ -1,9 +1,5 @@
 #include <NG1/buffer.hpp>
-#include <NG1/vertex.hpp>
 #include <glad/glad.h>
-#include <glm/mat4x4.hpp>
-#define GLM_ENABLE_EXPERIMENTAL
-#include <gtx/string_cast.hpp>
 #include <iostream>
 
 unsigned int _createBuffer() {
@@ -21,7 +17,7 @@ Buffer::Buffer() : id(_createBuffer()) {
 
 Buffer::~Buffer() {
 #ifdef DEBUG
-  std::clog << "Deleted buffer ID " << id << std::endl;
+  std::clog << "Destroyed buffer ID " << id << std::endl;
 #endif
   glDeleteBuffers(1, &id);
 }
@@ -42,7 +38,7 @@ void _bufferStorage(unsigned int id, size_t size, const void *data,
 
   glNamedBufferStorage(id, size, data, flagsEnum);
 #ifdef DEBUG
-
+  std::clog << "Setup storage for Buffer ID " << id << std::endl;
 #endif
 }
 void _bufferData(unsigned int id, size_t size, const void *data,
@@ -50,6 +46,10 @@ void _bufferData(unsigned int id, size_t size, const void *data,
   GLenum usageEnum = GL_STREAM_DRAW + 4 * static_cast<unsigned int>(frequency) +
                      static_cast<unsigned int>(usageType);
   glNamedBufferData(id, size, data, usageEnum);
+#ifdef DEBUG
+  std::clog << "Reallocated Buffer ID " << id << std::endl;
+#endif
+
 }
 void _bufferSubData(unsigned int id, size_t offset, size_t size,
                     const void *data) {

@@ -15,9 +15,16 @@ void _setupVAOInstancedMat4(unsigned int id, unsigned int attrib,
   glVertexArrayBindingDivisor(id, binding, divisor);
 }
 
-VAO::VAO() { glCreateVertexArrays(1, &id); }
+VAO::VAO() { 
+  glCreateVertexArrays(1, &id); 
+#ifdef DEBUG
+  std::clog << "Created VAO ID " << id << std::endl;
+#endif 
+}
 VAO::~VAO() {
-  std::clog << "Deleted VAO ID " << id << std::endl;
+#ifdef DEBUG
+  std::clog << "Destroyed VAO ID " << id << std::endl;
+#endif 
   glDeleteVertexArrays(1, &id);
 }
 
