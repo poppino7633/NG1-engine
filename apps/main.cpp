@@ -27,7 +27,7 @@ glm::vec3 moveKeyboard(InputManager &input, Transform transform) {
 }
 
 glm::quat rotateByMouse(InputManager &input) {
-  const float sensitivity = 0.005f;
+  const float sensitivity = 0.2f;
   glm::vec2 delta = input.getMouseDelta() * sensitivity;
 
   static float pitch = 0.0f;
@@ -36,17 +36,17 @@ glm::quat rotateByMouse(InputManager &input) {
   pitch -= delta.y;
   yaw -= delta.x;
 
-  if (pitch > 89.0f)
-    pitch = 89.0f;
-  if (pitch < -89.0f)
-    pitch = -89.0f;
+  if (pitch > 89.99f)
+    pitch = 89.99f;
+  if (pitch < -89.99f)
+    pitch = -89.99f;
 
   while (yaw > 180.0f)
     yaw -= 360.0f;
   while (yaw < -180.0f)
     yaw += 360.0f;
 
-  glm::quat rotation = {glm::vec3{pitch, yaw, 0.0f}};
+  glm::quat rotation = {glm::vec3{glm::radians(pitch), glm::radians(yaw), 0.0f}};
 
   return rotation;
 }
