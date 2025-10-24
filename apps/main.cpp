@@ -58,7 +58,7 @@ void spin(std::vector<Transform>& transforms) {
   for (unsigned int i = 0; i < transforms.size(); i++) {
     transforms[i].setRotation(
         glm::angleAxis(glm::radians(90.0f) * (0.5f + i % 2 + i % 3 + i % 5) *
-                           (float)glfwGetTime(),
+                           (float)sin((float)glfwGetTime()),
                        glm::normalize(glm::vec3(1.0f * (i % 2 - 0.5),
                                                 1.0f * (i % 3 - 1), 0.0f))));
   }
@@ -129,7 +129,7 @@ int main() {
 
     // rendering commands here
     glEnable(GL_DEPTH_TEST);
-    glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+    glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     state.useShaderProgram(shaderProgram);
@@ -143,10 +143,7 @@ int main() {
     spin(q2.transforms);
     q.updateInstances(staticMeshes);
     q2.updateInstances(staticMeshes);
-    // std::clog << q2.getMesh().getBaseInstance() << std::endl;
-    /*q.addCommands(staticMeshes)*/;
     staticMeshes.multiDraw(vao);
-    // staticMeshes.reset();
 
     // check and call events and swap the buffers
     input.postUpdate();
