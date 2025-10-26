@@ -3,7 +3,7 @@
 
 class Quad {
 public:
-  Quad(MeshManagerBuilder& meshManagerBuilder); 
+  Quad(MeshManagerBuilder& meshManagerBuilder, PixelData2D albedo = {}); 
   void addCommands(MeshManager& meshManager);
   void updateInstances(MeshManager& meshManager);
   std::vector<Transform> transforms;

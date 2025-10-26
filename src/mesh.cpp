@@ -2,19 +2,25 @@
 #include <glad/glad.h>
 #include <iostream>
 
-Mesh::Mesh(unsigned int indexCount, unsigned int firstIndex, int baseVertex)
-    : indexCount(indexCount), firstIndex(firstIndex), baseVertex(baseVertex) {}
+Mesh::Mesh(unsigned int id, unsigned int indexCount, unsigned int firstIndex,
+           int baseVertex, glm::vec2 uvScale)
+    : uvScale(uvScale), id(id), indexCount(indexCount), firstIndex(firstIndex),
+      baseVertex(baseVertex) {}
 
 unsigned int Mesh::getIndexCount() { return indexCount; }
 unsigned int Mesh::getFirstIndex() { return firstIndex; }
 int Mesh::getBaseVertex() { return baseVertex; }
+unsigned int Mesh::getId() { return id; }
+glm::vec2 Mesh::getUVScale() { return uvScale; }
 
 MeshManager::MeshManager(std::vector<Vertex3D> &vertices,
-                         std::vector<unsigned int> &indices)
-    : vbo(vertices), ebo(indices) {}
+                         std::vector<unsigned int> &indices, size_t meshCount,
+                         std::shared_ptr<AlbedoTextures> albedos)
+    : count(meshCount), albedos(albedos), vbo(vertices), ebo(indices) {}
 
 void MeshManager::addDrawCommand(Mesh &mesh,
                                  std::span<InstanceInfo> instances) {
+
   DrawElementsIndirectCommand command = {
       mesh.getIndexCount(), (unsigned int)instances.size(),
       mesh.getFirstIndex(), mesh.getBaseVertex(), baseInstance};
@@ -28,15 +34,15 @@ void MeshManager::generateBuffers() {
   indirect.reset(drawCommands);
   instanceBuffer.reset(totalInstances);
 }
-void MeshManager::multiDraw(VAO3DInstanced &vao) {
+void MeshManager::multiDraw(VAO3DInstanced &vao, State &state) {
   vao.bindVBO(vbo);
   vao.bindEBO(ebo);
   vao.bindInstanceBuffer(instanceBuffer);
+  state.bindTexture(1, albedos);
   glBindBuffer(GL_DRAW_INDIRECT_BUFFER, indirect.getBuffer()->getId());
   glMultiDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_INT, (void *)0,
                               drawCommands.size(),
                               sizeof(DrawElementsIndirectCommand));
-  //std::clog << "--" << drawCommands.size() << std::endl;
 }
 void MeshManager::reset() {
   baseInstance = 0;
@@ -47,7 +53,6 @@ void MeshManager::reset() {
 }
 void MeshManager::updateInstancedBuffer(unsigned int offset,
                                         std::span<InstanceInfo> instances) {
-  //std::clog << instancedBuffer.getBuffer()->getId() << std::endl;
   for (unsigned int i = 0; i < instances.size(); i++) {
     totalInstances[offset + i] = instances[i];
   }
@@ -55,17 +60,26 @@ void MeshManager::updateInstancedBuffer(unsigned int offset,
 }
 
 Mesh MeshManagerBuilder::addMesh(std::span<Vertex3D> vertices,
-                                 std::span<unsigned int> indices) {
+                                 std::span<unsigned int> indices,
+                                 PixelData2D albedo) {
   totalVertices.insert(totalVertices.end(), vertices.begin(), vertices.end());
   totalIndices.insert(totalIndices.end(), indices.begin(), indices.end());
+  albedos.push_back(albedo);
 
-  Mesh mesh(indices.size(), firstIndex, baseVertex);
+  glm::vec2 uvScale = {albedo.width / 1024.0f, albedo.height / 1024.0f};
+  Mesh mesh(meshCount, indices.size(), firstIndex, baseVertex, uvScale);
+  meshCount++;
   baseVertex += vertices.size();
   firstIndex += indices.size();
   return mesh;
 }
 MeshManager MeshManagerBuilder::generate() {
-  return MeshManager(totalVertices, totalIndices);
+  auto albedosTexture = std::make_shared<AlbedoTextures>(meshCount, 1024, 1024);
+  albedosTexture->generateMipmaps();
+  for (size_t i = 0; i < albedos.size(); i++) {
+    albedosTexture->update(i, 0, 0, albedos[i]);
+  }
+  return MeshManager(totalVertices, totalIndices, meshCount, albedosTexture);
 }
 unsigned int Mesh::getBaseInstance() { return baseInstance; }
 void Mesh::setBaseInstance(unsigned int baseInstance) {

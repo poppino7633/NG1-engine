@@ -82,29 +82,29 @@ int main() {
   VAO3DInstanced vao;
   MeshManagerBuilder staticMeshesBuilder;
 
-  Quad q(staticMeshesBuilder);
-  q.transforms.resize(100);
+
+  Quad q(staticMeshesBuilder, dataFromFile("./textures/container.jpg"));
+  q.transforms.resize(1000);
+  std::clog << sizeof(InstanceInfo) << std::endl;
   for (unsigned int i = 0; i < q.transforms.size(); i++) {
     q.transforms[i].setPosition(
         {0.3f * ((float)(i % 100 - i % 10) / 5.0f - 0.5f),
          3.0f * ((float)(i % 10) / 5.0f - 0.5f),
-         -0.3f + (i % 2 + i % 3 + i % 5 - 0.5) * 0.05f -
-             (float)(i / 100) * 0.4f});
+         -0.3f + (i % 2 + i % 3 + i % 5 - 0.5) * 0.1f -
+             (float)(int)(i / 100) * 0.4f});
     q.transforms[i].setScale({0.3f, 0.3f, 0.3f});
   }
 
-
-  Quad q2(staticMeshesBuilder);
+  Quad q2(staticMeshesBuilder, dataFromFile("./textures/imposter.png"));
   q2.transforms.resize(1000);
   for (unsigned int i = 0; i < q2.transforms.size(); i++) {
     q2.transforms[i].setPosition(
-        {0.3f * ((float)(i % 100 - i % 10) / 9.0f - 0.5f),
-         3.0f * ((float)(i % 10) / 9.0f - 0.5f + 2.0f),
-         -0.3f + (i % 2 + i % 3 + i % 5 - 0.5) * 0.05f -
-             (float)(i / 100) * 0.4f});
-    q2.transforms[i].setScale({0.15f, 0.15f, 0.15f});
+        {0.3f * ((float)(i % 100 - i % 10) / 5.0f - 0.5f),
+         3.0f * ((float)(i % 10) / 5.0f - 0.5f + 2.0f),
+         -0.3f + (i % 2 + i % 3 + i % 5 - 0.5) * 0.1f -
+             (float)(int)(i / 100) * 0.4f});
+    q2.transforms[i].setScale({0.3f, 0.3f, 0.3f});
   }
-
   MeshManager staticMeshes = staticMeshesBuilder.generate();
 
   Transform cameraTransform = {{0.0f, 0.0f, 3.0f},
@@ -120,12 +120,10 @@ int main() {
   glfwSwapInterval(0);
 
   q.addCommands(staticMeshes);
-  //q2.addCommands(staticMeshes);
+  q2.addCommands(staticMeshes);
 
   staticMeshes.generateBuffers();
 
-  auto texture = std::make_shared<Texture<TextureType::Texture2D, TextureFormat::RGB8>>(dataFromFile("./textures/imposter.png"));
-  state.bindTexture(1, texture);
 
 
   while (!glfwWindowShouldClose(win.getPtr())) {
@@ -146,11 +144,13 @@ int main() {
     cameraTransform.setRotation(rotateByMouse(input));
     camera.setViewMatrix(glm::inverse(cameraTransform.toMatrix()));
 
+
     spin(q.transforms);
     spin(q2.transforms);
     q.updateInstances(staticMeshes);
-    //q2.updateInstances(staticMeshes);
-    staticMeshes.multiDraw(vao);
+    q2.updateInstances(staticMeshes);
+    staticMeshes.multiDraw(vao, state);
+
 
     // check and call events and swap the buffers
     input.postUpdate();

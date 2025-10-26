@@ -2,13 +2,14 @@
 #include <glad/glad.h>
 #include <iostream>
 
-bool matchFormats(PixelFormat pixelFormat,
-                            TextureFormat textureFormat) {
+constexpr bool matchFormats(PixelFormat pixelFormat, TextureFormat textureFormat) {
 
   switch (pixelFormat) {
   case PixelFormat::RGB:
     return (textureFormat == TextureFormat::RGB8) ||
-           (textureFormat == TextureFormat::SRGB8);
+           (textureFormat == TextureFormat::SRGB8) ||
+           (textureFormat == TextureFormat::RGBA8) ||
+           (textureFormat == TextureFormat::SRGB8_ALPHA8);
   case PixelFormat::RGBA:
     return (textureFormat == TextureFormat::RGBA8) ||
            (textureFormat == TextureFormat::SRGB8_ALPHA8);
@@ -16,6 +17,8 @@ bool matchFormats(PixelFormat pixelFormat,
     return 0;
   }
 }
+
+
 
 unsigned int _createTexture(TextureType type) {
   unsigned int id;
@@ -53,42 +56,62 @@ void _deleteTexture(unsigned int id) {
 #endif
 }
 void _generateMipmaps(unsigned int id) { glGenerateTextureMipmap(id); }
-void _textureStorage2D(unsigned int id, size_t levels,
-                       TextureFormat internalFormat, size_t width,
-                       size_t height) {
-  GLenum internalFormatEnum;
+
+GLenum internalFormatToGLEnum(TextureFormat internalFormat) {
   switch (internalFormat) {
   case TextureFormat::RGB8:
-    internalFormatEnum = GL_RGB8;
+    return GL_RGB8;
     break;
   case TextureFormat::SRGB8:
-    internalFormatEnum = GL_SRGB8;
+    return GL_SRGB8;
     break;
   case TextureFormat::RGBA8:
-    internalFormatEnum = GL_RGBA8;
+    return GL_RGBA8;
     break;
   case TextureFormat::SRGB8_ALPHA8:
-    internalFormatEnum = GL_SRGB8_ALPHA8;
+    return GL_SRGB8_ALPHA8;
     break;
   default:
     throw;
   }
-  glTextureStorage2D(id, levels, internalFormatEnum, width, height);
+}
+
+GLenum formatToGLEnum(PixelFormat format) {
+  switch (format) {
+  case PixelFormat::RGB:
+    return GL_RGB;
+    break;
+  case PixelFormat::RGBA:
+    return GL_RGBA;
+    break;
+  default:
+    throw;
+  }
+}
+
+void _textureStorage2D(unsigned int id, size_t levels,
+                       TextureFormat internalFormat, size_t width,
+                       size_t height) {
+  glTextureStorage2D(id, levels, internalFormatToGLEnum(internalFormat), width,
+                     height);
 }
 void _textureSubImage2D(unsigned int id, size_t level, size_t offsetX,
                         size_t offsetY, size_t width, size_t height,
                         PixelFormat format, const unsigned char *data) {
-  GLenum formatEnum;
-  switch (format) {
-  case PixelFormat::RGB:
-    formatEnum = GL_RGB;
-    break;
-  case PixelFormat::RGBA:
-    formatEnum = GL_RGBA;
-    break;
-  default:
-    throw;
-  }
-  glTextureSubImage2D(id, level, offsetX, offsetY, width, height, formatEnum,
-                      GL_UNSIGNED_BYTE, data);
+  glTextureSubImage2D(id, level, offsetX, offsetY, width, height,
+                      formatToGLEnum(format), GL_UNSIGNED_BYTE, data);
+}
+
+void _textureStorage3D(unsigned int id, size_t levels,
+                       TextureFormat internalFormat, size_t width,
+                       size_t height, size_t depth) {
+  glTextureStorage3D(id, levels, internalFormatToGLEnum(internalFormat), width,
+                     height, depth);
+}
+void _textureSubImage3D(unsigned int id, size_t level, size_t offsetX,
+                        size_t offsetY, size_t offsetZ, size_t width,
+                        size_t height, size_t depth, PixelFormat format,
+                        const unsigned char *data) {
+  glTextureSubImage3D(id, level, offsetX, offsetY, offsetZ, width, height,
+                      depth, formatToGLEnum(format), GL_UNSIGNED_BYTE, data);
 }

@@ -13,32 +13,43 @@ using IndirectBuffer =
 
 class Mesh {
 public:
-  Mesh(unsigned int indexCount, unsigned int firstIndex, int baseVertex);
+  Mesh(unsigned int id, unsigned int indexCount, unsigned int firstIndex,
+       int baseVertex, glm::vec2 uvScale);
   unsigned int getIndexCount();
   unsigned int getFirstIndex();
   int getBaseVertex();
   unsigned int getBaseInstance();
   void setBaseInstance(unsigned int baseInstance);
+  unsigned int getId();
+  glm::vec2 getUVScale();
 
 private:
-  unsigned int indexCount;
-  unsigned int firstIndex;
-  int baseVertex;
+  const glm::vec2 uvScale;
+  const unsigned int id;
+  const unsigned int indexCount;
+  const unsigned int firstIndex;
+  const int baseVertex;
   unsigned int baseInstance;
 };
+
+using AlbedoTextures =
+    Texture<TextureType::Texture2DArray, TextureFormat::SRGB8_ALPHA8>;
 
 class MeshManager {
 public:
   MeshManager(std::vector<Vertex3D> &vertices,
-              std::vector<unsigned int> &indices);
+              std::vector<unsigned int> &indices, size_t meshCount,
+              std::shared_ptr<AlbedoTextures> albedos);
   void addDrawCommand(Mesh &mesh, std::span<InstanceInfo> instances);
   void generateBuffers();
-  void multiDraw(VAO3DInstanced &vao);
+  void multiDraw(VAO3DInstanced &vao, State &state);
   void updateInstancedBuffer(unsigned int offset,
                              std::span<InstanceInfo> instances);
   void reset();
 
 private:
+  const size_t count;
+  std::shared_ptr<AlbedoTextures> albedos;
   VBO3D vbo;
   EBO ebo;
   InstanceBuffer instanceBuffer;
@@ -53,10 +64,12 @@ private:
 class MeshManagerBuilder {
 public:
   Mesh addMesh(const std::span<Vertex3D> vertices,
-               const std::span<unsigned int> indices);
+               const std::span<unsigned int> indices, PixelData2D albedo);
   MeshManager generate();
 
 private:
+  unsigned int meshCount = 0;
+  std::vector<PixelData2D> albedos;
   std::vector<Vertex3D> totalVertices;
   std::vector<unsigned int> totalIndices;
   int baseVertex = 0;

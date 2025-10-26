@@ -35,9 +35,11 @@ void State::bindCamera(std::shared_ptr<Camera> camera) {
 
 void State::bindTexture(unsigned int unit,
                         std::shared_ptr<GenericTexture> texture) {
+  if(textures[unit] == texture) return;
 #ifdef DEBUG
   std::clog << "Bound Texture ID " << texture->getId() << " to unit " << unit
             << std::endl;
 #endif
+  textures[unit] = texture;
   glBindTextureUnit(unit, texture->getId());
 }

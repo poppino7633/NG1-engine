@@ -21,6 +21,9 @@ PixelData2D dataFromFile(std::filesystem::path path) {
   }
 
   std::shared_ptr<unsigned char> data(rawData, [](unsigned char *p) {
+#ifdef DEBUG
+  std::clog << "Freed image data" << std::endl;
+#endif
     stbi_image_free(p);
   });
 

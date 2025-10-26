@@ -15,16 +15,16 @@ void _setupVAOInstancedMat4(unsigned int id, unsigned int attrib,
   glVertexArrayBindingDivisor(id, binding, divisor);
 }
 
-VAO::VAO() { 
-  glCreateVertexArrays(1, &id); 
+VAO::VAO() {
+  glCreateVertexArrays(1, &id);
 #ifdef DEBUG
   std::clog << "Created VAO ID " << id << std::endl;
-#endif 
+#endif
 }
 VAO::~VAO() {
 #ifdef DEBUG
   std::clog << "Destroyed VAO ID " << id << std::endl;
-#endif 
+#endif
   glDeleteVertexArrays(1, &id);
 }
 
@@ -68,7 +68,19 @@ void VAO3D::bindEBO(EBO &ebo) {
 std::shared_ptr<VAO> VAO3D::getVAO() { return vao; }
 
 VAO3DInstanced::VAO3DInstanced() : vao(VAO3D()) {
-  _setupVAOInstancedMat4(vao.getVAO()->getId(), 3, 1);
+  unsigned int id = vao.getVAO()->getId();
+
+  _setupVAOInstancedMat4(id, 3, 1);
+
+  glEnableVertexArrayAttrib(id, 7);
+  glVertexArrayAttribFormat(id, 7, 2, GL_FLOAT, GL_FALSE,
+                            offsetof(InstanceInfo, uvScale));
+  glVertexArrayAttribBinding(id, 7, 1);
+
+  glEnableVertexArrayAttrib(id, 8);
+  glVertexArrayAttribIFormat(id, 8, 1, GL_UNSIGNED_INT,
+                             offsetof(InstanceInfo, textureIndex));
+  glVertexArrayAttribBinding(id, 8, 1);
 }
 void VAO3DInstanced::bindVBO(VBO3D &vbo) { vao.bindVBO(vbo); }
 void VAO3DInstanced::bindEBO(EBO &ebo) { vao.bindEBO(ebo); }
@@ -77,7 +89,7 @@ void VAO3DInstanced::bindInstanceBuffer(InstanceBuffer &buffer) {
     return;
   currentInstanced = buffer.getBuffer()->getId();
   glVertexArrayVertexBuffer(vao.getVAO()->getId(), 1,
-                            buffer.getBuffer()->getId(), 0, sizeof(glm::mat4));
+                            buffer.getBuffer()->getId(), 0, sizeof(InstanceInfo));
 }
 
 std::shared_ptr<VAO> VAO3DInstanced::getVAO() { return vao.getVAO(); }

@@ -47,7 +47,6 @@ enum class BufferUsageFrequency { Stream = 0, Static = 1, Dynamic = 2 };
 void _bufferData(unsigned int id, size_t size, const void *data,
                  BufferUsageType usageType, BufferUsageFrequency frequency);
 
-
 void _bufferSubData(unsigned int id, size_t offset, size_t size,
                     const void *data);
 

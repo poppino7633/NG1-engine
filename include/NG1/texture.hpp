@@ -7,14 +7,14 @@ enum class PixelFormat { RGB, RGBA };
 
 enum class TextureFormat { RGB8, SRGB8, RGBA8, SRGB8_ALPHA8 };
 
-bool matchFormats(PixelFormat pixelFormat,
+constexpr bool matchFormats(PixelFormat pixelFormat,
                             TextureFormat textureFormat);
 
 struct PixelData2D {
   PixelFormat format;
-  size_t width;
-  size_t height;
-  std::shared_ptr<unsigned char> data;
+  size_t width = 0;
+  size_t height = 0;
+  std::shared_ptr<unsigned char> data = nullptr;
 };
 
 enum class TextureType {
@@ -33,7 +33,10 @@ enum class TextureType {
 constexpr bool textureHasSComponent(TextureType type);
 constexpr bool textureHasTComponent(TextureType type);
 constexpr bool textureHasRComponent(TextureType type);
-constexpr bool textureCanMipmap(TextureType type);
+constexpr bool textureCanMipmap(TextureType type) {
+  return (type == TextureType::Texture2D) ||
+         (type == TextureType::Texture2DArray);
+}
 
 template <TextureType Type> class TextureParameters {
 public:
@@ -139,5 +142,41 @@ void Texture<TextureType::Texture2D, InternalFormat>::update(size_t offsetX,
     throw std::runtime_error("Assigned pixel data of wrong format to texture!");
   }
   _textureSubImage2D(id, 0, offsetX, offsetY, data.width, data.height,
+                     data.format, data.data.get());
+}
+
+void _textureStorage3D(unsigned int id, size_t levels,
+                       TextureFormat internalFormat, size_t width,
+                       size_t height, size_t depth);
+void _textureSubImage3D(unsigned int id, size_t level, size_t offsetX,
+                        size_t offsetY, size_t offsetZ, size_t width,
+                        size_t height, size_t depth, PixelFormat format,
+                        const unsigned char *data);
+
+template <TextureFormat InternalFormat>
+class Texture<TextureType::Texture2DArray, InternalFormat>
+    : public BaseTexture<TextureType::Texture2DArray> {
+public:
+  Texture(size_t count, size_t width, size_t height);
+  void update(size_t index, size_t offsetX, size_t offsetY, PixelData2D data);
+
+private:
+  const size_t count;
+  const size_t width;
+  const size_t height;
+};
+
+template <TextureFormat InternalFormat>
+Texture<TextureType::Texture2DArray, InternalFormat>::Texture(size_t count,
+                                                              size_t width,
+                                                              size_t height)
+    : count(count), width(width), height(height) {
+  _textureStorage3D(id, 1, InternalFormat, width, height, count);
+}
+
+template <TextureFormat InternalFormat>
+void Texture<TextureType::Texture2DArray, InternalFormat>::update(
+    size_t index, size_t offsetX, size_t offsetY, PixelData2D data) {
+  _textureSubImage3D(id, 0, offsetX, offsetY, index, data.width, data.height, 1,
                      data.format, data.data.get());
 }
