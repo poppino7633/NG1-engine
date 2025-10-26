@@ -6,6 +6,7 @@
 #include <input.hpp>
 #include <iostream>
 #include <primitives/quad.hpp>
+#include <image.hpp>
 
 void processInput(Window &window) {
   if (glfwGetKey(window.getPtr(), GLFW_KEY_ESCAPE) == GLFW_PRESS)
@@ -46,15 +47,15 @@ glm::quat rotateByMouse(InputManager &input) {
   while (yaw < -180.0f)
     yaw += 360.0f;
 
-  glm::quat rotation = {glm::vec3{glm::radians(pitch), glm::radians(yaw), 0.0f}};
+  glm::quat rotation = {
+      glm::vec3{glm::radians(pitch), glm::radians(yaw), 0.0f}};
 
   return rotation;
 }
 
 double lastTime = 0.0f;
 
-
-void spin(std::vector<Transform>& transforms) {
+void spin(std::vector<Transform> &transforms) {
   for (unsigned int i = 0; i < transforms.size(); i++) {
     transforms[i].setRotation(
         glm::angleAxis(glm::radians(90.0f) * (0.5f + i % 2 + i % 3 + i % 5) *
@@ -82,15 +83,16 @@ int main() {
   MeshManagerBuilder staticMeshesBuilder;
 
   Quad q(staticMeshesBuilder);
-  q.transforms.resize(1000);
+  q.transforms.resize(100);
   for (unsigned int i = 0; i < q.transforms.size(); i++) {
     q.transforms[i].setPosition(
-        {0.3f * ((float)(i % 100 - i % 10) / 9.0f - 0.5f),
-         3.0f * ((float)(i % 10) / 9.0f - 0.5f),
+        {0.3f * ((float)(i % 100 - i % 10) / 5.0f - 0.5f),
+         3.0f * ((float)(i % 10) / 5.0f - 0.5f),
          -0.3f + (i % 2 + i % 3 + i % 5 - 0.5) * 0.05f -
              (float)(i / 100) * 0.4f});
-    q.transforms[i].setScale({0.15f, 0.15f, 0.15f});
+    q.transforms[i].setScale({0.3f, 0.3f, 0.3f});
   }
+
 
   Quad q2(staticMeshesBuilder);
   q2.transforms.resize(1000);
@@ -118,9 +120,14 @@ int main() {
   glfwSwapInterval(0);
 
   q.addCommands(staticMeshes);
-  q2.addCommands(staticMeshes);
+  //q2.addCommands(staticMeshes);
 
   staticMeshes.generateBuffers();
+
+  auto texture = std::make_shared<Texture<TextureType::Texture2D, TextureFormat::RGB8>>(dataFromFile("./textures/imposter.png"));
+  state.bindTexture(1, texture);
+
+
   while (!glfwWindowShouldClose(win.getPtr())) {
     // input
     input.preUpdate();
@@ -142,7 +149,7 @@ int main() {
     spin(q.transforms);
     spin(q2.transforms);
     q.updateInstances(staticMeshes);
-    q2.updateInstances(staticMeshes);
+    //q2.updateInstances(staticMeshes);
     staticMeshes.multiDraw(vao);
 
     // check and call events and swap the buffers

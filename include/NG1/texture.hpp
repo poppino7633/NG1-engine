@@ -1,16 +1,20 @@
+#pragma once
 #include <cstdlib>
+#include <memory>
+#include <stdexcept>
 
 enum class PixelFormat { RGB, RGBA };
 
-enum class TextureFormat { RGB8, SRGB8, RGBA8, SRGBA8_ALPHA8 };
+enum class TextureFormat { RGB8, SRGB8, RGBA8, SRGB8_ALPHA8 };
 
-constexpr bool matchFormats(PixelFormat pixelFormat,
+bool matchFormats(PixelFormat pixelFormat,
                             TextureFormat textureFormat);
 
-template <PixelFormat Format> struct PixelData2D {
+struct PixelData2D {
+  PixelFormat format;
   size_t width;
   size_t height;
-  unsigned char *data;
+  std::shared_ptr<unsigned char> data;
 };
 
 enum class TextureType {
@@ -34,7 +38,8 @@ constexpr bool textureCanMipmap(TextureType type);
 template <TextureType Type> class TextureParameters {
 public:
   enum class Wrap {
-
+    ClampToEdge,
+    Repeat,
   };
   TextureParameters(unsigned int id);
   void setWrap();
@@ -44,34 +49,43 @@ private:
   const unsigned int id;
 };
 
+template <TextureType Type>
+TextureParameters<Type>::TextureParameters(unsigned int id) : id(id) {}
+
 unsigned int _createTexture(TextureType type);
 void _bindTexture(unsigned int unit, unsigned int id);
 void _deleteTexture(unsigned int id);
 void _generateMipmaps(unsigned int id);
 
-template <TextureType Type> class GenericTexture {
+class GenericTexture {
+public:
+  virtual unsigned int getId() const = 0;
+};
+
+template <TextureType Type> class BaseTexture : public GenericTexture {
 protected:
   const unsigned int id = _createTexture(Type);
 
 public:
-  ~GenericTexture();
-  TextureParameters<TextureType::Texture2D> parameters = {id};
-  void bind(unsigned int unit);
+  ~BaseTexture();
+  unsigned int getId() const;
+  TextureParameters<Type> parameters = {id};
   void generateMipmaps()
     requires(textureCanMipmap(Type));
 
 protected:
 };
 
-template <TextureType Type> GenericTexture<Type>::~GenericTexture() {
+template <TextureType Type> unsigned int BaseTexture<Type>::getId() const {
+  return id;
+}
+
+template <TextureType Type> BaseTexture<Type>::~BaseTexture() {
   _deleteTexture(id);
 }
 
-template <TextureType Type> void GenericTexture<Type>::bind(unsigned int unit) {
-  _bindTexture(unit, id);
-}
 template <TextureType Type>
-void GenericTexture<Type>::generateMipmaps()
+void BaseTexture<Type>::generateMipmaps()
   requires(textureCanMipmap(Type))
 {
   _generateMipmaps(id);
@@ -91,13 +105,12 @@ void _textureSubImage2D(unsigned int id, size_t level, size_t offsetX,
 // constructor and update functions
 template <TextureFormat InternalFormat>
 class Texture<TextureType::Texture2D, InternalFormat>
-    : public GenericTexture<TextureType::Texture2D> {
+    : public BaseTexture<TextureType::Texture2D> {
 public:
   Texture(size_t width, size_t height);
+  Texture(PixelData2D data);
 
-  template <PixelFormat Format>
-  void update(size_t offsetX, size_t offsetY, PixelData2D<Format> data)
-    requires(matchFormats(Format, InternalFormat));
+  void update(size_t offsetX, size_t offsetY, PixelData2D data);
 
 private:
   const size_t width;
@@ -112,11 +125,19 @@ Texture<TextureType::Texture2D, InternalFormat>::Texture(size_t width,
 }
 
 template <TextureFormat InternalFormat>
-template <PixelFormat Format>
-void Texture<TextureType::Texture2D, InternalFormat>::update(
-    size_t offsetX, size_t offsetY, PixelData2D<Format> data)
-  requires(matchFormats(Format, InternalFormat))
-{
-  _textureSubImage2D(id, 0, offsetX, offsetY, data.width, data.height, Format,
-                     data.data);
+Texture<TextureType::Texture2D, InternalFormat>::Texture(PixelData2D data)
+    : width(data.width), height(data.height) {
+  _textureStorage2D(id, 1, InternalFormat, data.width, data.height);
+  update(0, 0, data);
+}
+
+template <TextureFormat InternalFormat>
+void Texture<TextureType::Texture2D, InternalFormat>::update(size_t offsetX,
+                                                             size_t offsetY,
+                                                             PixelData2D data) {
+  if (!matchFormats(data.format, InternalFormat)) {
+    throw std::runtime_error("Assigned pixel data of wrong format to texture!");
+  }
+  _textureSubImage2D(id, 0, offsetX, offsetY, data.width, data.height,
+                     data.format, data.data.get());
 }

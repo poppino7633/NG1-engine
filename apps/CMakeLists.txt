@@ -15,5 +15,7 @@ add_custom_command(
   TARGET app POST_BUILD
   COMMAND $(CMAKE_COMMAND) -E copy_directory
     $(CMAKE_SOURCE_DIR)/apps/shaders $<TARGET_FILE_DIR:app>/shaders
+  COMMAND $(CMAKE_COMMAND) -E copy_directory
+    $(CMAKE_SOURCE_DIR)/apps/textures $<TARGET_FILE_DIR:app>/textures
   COMMENT "Copying shaders" VERBATIM
 )
