@@ -75,11 +75,19 @@ Mesh MeshManagerBuilder::addMesh(std::span<Vertex3D> vertices,
 }
 MeshManager MeshManagerBuilder::generate() {
   auto albedosTexture = std::make_shared<AlbedoTextures>(meshCount, 1024, 1024);
-  albedosTexture->generateMipmaps();
   for (size_t i = 0; i < albedos.size(); i++) {
     albedosTexture->update(i, 0, 0, albedos[i]);
   }
+  albedosTexture->generateMipmaps();
   return MeshManager(totalVertices, totalIndices, meshCount, albedosTexture);
+}
+void MeshManagerBuilder::reset() {
+  albedos.clear();
+  totalVertices.clear();
+  totalIndices.clear();
+  meshCount = 0;
+  baseVertex = 0;
+  firstIndex = 0;
 }
 unsigned int Mesh::getBaseInstance() { return baseInstance; }
 void Mesh::setBaseInstance(unsigned int baseInstance) {

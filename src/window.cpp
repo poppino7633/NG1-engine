@@ -19,6 +19,7 @@ void Window::mousePosCallback(GLFWwindow *window, double xpos,
 void Window::onResize(unsigned int width, unsigned int height) {
   this->width = width;
   this->height = height;
+  glViewport(0, 0, width, height);
 }
 
 

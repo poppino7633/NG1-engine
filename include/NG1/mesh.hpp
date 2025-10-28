@@ -66,6 +66,7 @@ public:
   Mesh addMesh(const std::span<Vertex3D> vertices,
                const std::span<unsigned int> indices, PixelData2D albedo);
   MeshManager generate();
+  void reset();
 
 private:
   unsigned int meshCount = 0;

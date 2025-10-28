@@ -44,6 +44,10 @@ unsigned int _createTexture(TextureType type) {
 #ifdef DEBUG
   std::clog << "Created " << debugTexType << " ID " << id << std::endl;
 #endif
+  if(textureCanMipmap(type)) {
+    glTextureParameteri(id, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTextureParameteri(id, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+  }
   return id;
 }
 void _bindTexture(unsigned int unit, unsigned int id) {

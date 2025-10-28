@@ -3,10 +3,10 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include <NG1/engine.hpp>
 #include <glm/gtx/string_cast.hpp>
+#include <image.hpp>
 #include <input.hpp>
 #include <iostream>
 #include <primitives/quad.hpp>
-#include <image.hpp>
 
 void processInput(Window &window) {
   if (glfwGetKey(window.getPtr(), GLFW_KEY_ESCAPE) == GLFW_PRESS)
@@ -69,7 +69,8 @@ int main() {
 #ifdef DEBUG
   std::cerr << "Setup in debug mode" << std::endl;
 #endif
-  Window win("Test", 1280, 720, false);
+  Window win("Test", 1920, 1080, false);
+
   setup();
   InputManager input(win);
   State state;
@@ -82,10 +83,8 @@ int main() {
   VAO3DInstanced vao;
   MeshManagerBuilder staticMeshesBuilder;
 
-
   Quad q(staticMeshesBuilder, dataFromFile("./textures/container.jpg"));
   q.transforms.resize(1000);
-  std::clog << sizeof(InstanceInfo) << std::endl;
   for (unsigned int i = 0; i < q.transforms.size(); i++) {
     q.transforms[i].setPosition(
         {0.3f * ((float)(i % 100 - i % 10) / 5.0f - 0.5f),
@@ -106,6 +105,7 @@ int main() {
     q2.transforms[i].setScale({0.3f, 0.3f, 0.3f});
   }
   MeshManager staticMeshes = staticMeshesBuilder.generate();
+  staticMeshesBuilder.reset();
 
   Transform cameraTransform = {{0.0f, 0.0f, 3.0f},
                                glm::rotate({1.0f, 0.0f, 0.0f, 0.0f},
@@ -123,8 +123,6 @@ int main() {
   q2.addCommands(staticMeshes);
 
   staticMeshes.generateBuffers();
-
-
 
   while (!glfwWindowShouldClose(win.getPtr())) {
     // input
@@ -144,13 +142,11 @@ int main() {
     cameraTransform.setRotation(rotateByMouse(input));
     camera.setViewMatrix(glm::inverse(cameraTransform.toMatrix()));
 
-
     spin(q.transforms);
     spin(q2.transforms);
     q.updateInstances(staticMeshes);
     q2.updateInstances(staticMeshes);
     staticMeshes.multiDraw(vao, state);
-
 
     // check and call events and swap the buffers
     input.postUpdate();

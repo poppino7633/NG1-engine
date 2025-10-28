@@ -2,11 +2,11 @@
 #include <iostream>
 #include <stb/stb_image.h>
 
-PixelData2D dataFromFile(std::filesystem::path path) {
+PixelData2D dataFromFile(std::filesystem::path path, size_t desiredChannels) {
   stbi_set_flip_vertically_on_load_thread(true);
   int width, height, nrChannels;
   unsigned char *rawData =
-      stbi_load(path.c_str(), &width, &height, &nrChannels, 0);
+      stbi_load(path.c_str(), &width, &height, &nrChannels, desiredChannels);
   PixelFormat format;
   switch (nrChannels) {
   case 3:

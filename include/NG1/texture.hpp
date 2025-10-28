@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 #include <cstdlib>
 #include <memory>
 #include <stdexcept>
@@ -44,9 +45,12 @@ public:
     ClampToEdge,
     Repeat,
   };
+  enum class Filter {
+
+  };
   TextureParameters(unsigned int id);
   void setWrap();
-  void setFilter();
+  void setFilter(Filter filter);
 
 private:
   const unsigned int id;
@@ -54,6 +58,9 @@ private:
 
 template <TextureType Type>
 TextureParameters<Type>::TextureParameters(unsigned int id) : id(id) {}
+
+template <TextureType Type>
+void TextureParameters<Type>::setFilter(Filter filter) {}
 
 unsigned int _createTexture(TextureType type);
 void _bindTexture(unsigned int unit, unsigned int id);
@@ -103,9 +110,7 @@ void _textureStorage2D(unsigned int id, size_t levels,
 void _textureSubImage2D(unsigned int id, size_t level, size_t offsetX,
                         size_t offsetY, size_t width, size_t height,
                         PixelFormat format, const unsigned char *data);
-// Using just one level for 2D textures for now, unsure whether it will be
-// useful later but can be easily replaced with another parameter in the
-// constructor and update functions
+
 template <TextureFormat InternalFormat>
 class Texture<TextureType::Texture2D, InternalFormat>
     : public BaseTexture<TextureType::Texture2D> {
@@ -130,7 +135,7 @@ Texture<TextureType::Texture2D, InternalFormat>::Texture(size_t width,
 template <TextureFormat InternalFormat>
 Texture<TextureType::Texture2D, InternalFormat>::Texture(PixelData2D data)
     : width(data.width), height(data.height) {
-  _textureStorage2D(id, 1, InternalFormat, data.width, data.height);
+  _textureStorage2D(id, 10, InternalFormat, data.width, data.height);
   update(0, 0, data);
 }
 
@@ -171,7 +176,8 @@ Texture<TextureType::Texture2DArray, InternalFormat>::Texture(size_t count,
                                                               size_t width,
                                                               size_t height)
     : count(count), width(width), height(height) {
-  _textureStorage3D(id, 1, InternalFormat, width, height, count);
+  _textureStorage3D(id, (unsigned int)std::log(std::min(width, height)),
+                    InternalFormat, width, height, count);
 }
 
 template <TextureFormat InternalFormat>
