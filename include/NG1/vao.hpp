@@ -28,9 +28,13 @@ private:
   std::shared_ptr<VAO> vao = std::make_shared<VAO>();
 };
 
+struct UVScales {
+  glm::vec2 albedo{1.0f, 1.0f};
+};
+
 struct InstanceInfo {
   glm::mat4 model;
-  glm::vec2 uvScale{1.0f, 1.0f};
+  UVScales uvScales;
   unsigned int textureIndex;
 };
 

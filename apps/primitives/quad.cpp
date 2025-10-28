@@ -1,6 +1,5 @@
 #include <glad/glad.h>
 #include <primitives/quad.hpp>
-#include <iostream>
 
 std::array<Vertex3D, 4> vertices = {
     Vertex3D{{0.5f, 0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}},
@@ -11,15 +10,13 @@ std::array<Vertex3D, 4> vertices = {
 
 std::array<unsigned int, 6> indices = {0, 1, 3, 1, 2, 3};
 
-Quad::Quad(MeshManagerBuilder &meshManagerBuilder, PixelData2D albedo)
-    : mesh(meshManagerBuilder.addMesh(vertices, indices, albedo)) {
-
-}
+Quad::Quad(MeshManagerBuilder &meshManagerBuilder, MaterialData materialData)
+    : mesh(meshManagerBuilder.addMesh(vertices, indices, materialData)) {}
 void Quad::addCommands(MeshManager &meshManager) {
   std::vector<InstanceInfo> instances = getInstanceInfo();
   meshManager.addDrawCommand(mesh, instances);
 }
-void Quad::updateInstances(MeshManager& meshManager) {
+void Quad::updateInstances(MeshManager &meshManager) {
   std::vector<InstanceInfo> info = getInstanceInfo();
   meshManager.updateInstancedBuffer(mesh.getBaseInstance(), info);
 }
@@ -31,7 +28,7 @@ std::vector<InstanceInfo> Quad::getInstanceInfo() {
   for (size_t i = 0; i < instances.size(); i++) {
     instances[i].model = modelMatrices[i];
     instances[i].textureIndex = mesh.getId();
-    instances[i].uvScale = mesh.getUVScale();
+    instances[i].uvScales = mesh.getUVScales();
   }
   return instances;
 }

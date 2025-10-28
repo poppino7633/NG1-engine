@@ -83,7 +83,7 @@ int main() {
   VAO3DInstanced vao;
   MeshManagerBuilder staticMeshesBuilder;
 
-  Quad q(staticMeshesBuilder, dataFromFile("./textures/container.jpg"));
+  Quad q(staticMeshesBuilder, {dataFromFile("./textures/container.jpg")});
   q.transforms.resize(1000);
   for (unsigned int i = 0; i < q.transforms.size(); i++) {
     q.transforms[i].setPosition(
@@ -94,7 +94,7 @@ int main() {
     q.transforms[i].setScale({0.3f, 0.3f, 0.3f});
   }
 
-  Quad q2(staticMeshesBuilder, dataFromFile("./textures/imposter.png"));
+  Quad q2(staticMeshesBuilder, {dataFromFile("./textures/imposter.png")});
   q2.transforms.resize(1000);
   for (unsigned int i = 0; i < q2.transforms.size(); i++) {
     q2.transforms[i].setPosition(

@@ -8,8 +8,20 @@ struct SimpleMaterial {
   float ao;
 };
 
-using AlbedoTexture = Texture<TextureType::Texture2D, TextureFormat::SRGB8_ALPHA8>;
+using AlbedoTextureArray =
+    Texture<TextureType::Texture2DArray, TextureFormat::SRGB8_ALPHA8>;
+
+using AlbedoTexture =
+    Texture<TextureType::Texture2D, TextureFormat::SRGB8_ALPHA8>;
+
+struct TextureArrayMaterial {
+  std::shared_ptr<AlbedoTextureArray> albedos;
+};
 
 struct TextureMaterial {
-   
+  std::shared_ptr<AlbedoTexture> albedo;
+};
+
+struct MaterialData {
+  PixelData2D albedo;
 };

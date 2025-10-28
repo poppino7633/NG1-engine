@@ -1,3 +1,4 @@
+#include <NG1/material.hpp>
 #include <NG1/state.hpp>
 
 typedef struct {
@@ -14,17 +15,17 @@ using IndirectBuffer =
 class Mesh {
 public:
   Mesh(unsigned int id, unsigned int indexCount, unsigned int firstIndex,
-       int baseVertex, glm::vec2 uvScale);
+       int baseVertex, UVScales uvScales);
   unsigned int getIndexCount();
   unsigned int getFirstIndex();
   int getBaseVertex();
   unsigned int getBaseInstance();
   void setBaseInstance(unsigned int baseInstance);
   unsigned int getId();
-  glm::vec2 getUVScale();
+  UVScales getUVScales();
 
 private:
-  const glm::vec2 uvScale;
+  const UVScales uvScales;
   const unsigned int id;
   const unsigned int indexCount;
   const unsigned int firstIndex;
@@ -32,14 +33,11 @@ private:
   unsigned int baseInstance;
 };
 
-using AlbedoTextures =
-    Texture<TextureType::Texture2DArray, TextureFormat::SRGB8_ALPHA8>;
-
 class MeshManager {
 public:
   MeshManager(std::vector<Vertex3D> &vertices,
               std::vector<unsigned int> &indices, size_t meshCount,
-              std::shared_ptr<AlbedoTextures> albedos);
+              TextureArrayMaterial materials);
   void addDrawCommand(Mesh &mesh, std::span<InstanceInfo> instances);
   void generateBuffers();
   void multiDraw(VAO3DInstanced &vao, State &state);
@@ -49,7 +47,7 @@ public:
 
 private:
   const size_t count;
-  std::shared_ptr<AlbedoTextures> albedos;
+  TextureArrayMaterial materials;
   VBO3D vbo;
   EBO ebo;
   InstanceBuffer instanceBuffer;
@@ -64,13 +62,14 @@ private:
 class MeshManagerBuilder {
 public:
   Mesh addMesh(const std::span<Vertex3D> vertices,
-               const std::span<unsigned int> indices, PixelData2D albedo);
+               const std::span<unsigned int> indices,
+               MaterialData materialData);
   MeshManager generate();
   void reset();
 
 private:
   unsigned int meshCount = 0;
-  std::vector<PixelData2D> albedos;
+  std::vector<MaterialData> totalMaterialData;
   std::vector<Vertex3D> totalVertices;
   std::vector<unsigned int> totalIndices;
   int baseVertex = 0;
